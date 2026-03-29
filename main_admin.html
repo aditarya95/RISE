@@ -3,76 +3,219 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - RISE</title>
+  <title>Dashboard Admin - RISE</title>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
   <style>
-    body { background: linear-gradient(135deg, #000000, #0f3d2e, #1e5a4d); min-height: 100vh; color: white; overflow-x: hidden; }
-    .menu-btn { position: fixed; top: 20px; left: 20px; background: transparent; border: none; font-size: 30px; color: white; z-index: 1001; }
-    .sidebar { position: fixed; top: 0; left: -250px; width: 250px; height: 100%; background: #111; padding-top: 70px; transition: 0.3s; z-index: 1000; border-right: 1px solid #222; }
+    body {
+      background: linear-gradient(135deg, #000000, #0f3d2e, #1e5a4d);
+      min-height: 100vh;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .menu-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: transparent;
+      border: none;
+      font-size: 30px;
+      color: white;
+      z-index: 1001;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -250px;
+      width: 250px;
+      height: 100%;
+      background: #111;
+      padding-top: 70px;
+      transition: 0.3s;
+      z-index: 1000;
+      border-right: 1px solid #222;
+    }
+
     .sidebar.show { left: 0; }
-    .sidebar a { display: block; padding: 15px 25px; color: white; text-decoration: none; border-bottom: 1px solid #222; }
+
+    .sidebar a {
+      display: block;
+      padding: 15px 25px;
+      color: white;
+      text-decoration: none;
+      border-bottom: 1px solid #222;
+    }
+
     .sidebar a:hover { background: #198754; }
-    .dashboard-container { padding-top: 80px; }
-    .status-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 20px; padding: 40px; border: 1px solid rgba(255,255,255,0.1); }
+
+    .dashboard-container {
+      padding-top: 100px;
+      padding-bottom: 50px;
+    }
+
+    .status-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px 15px;
+      border: 1px solid rgba(255,255,255,0.1);
+      height: 100%;
+    }
+
+    .jarak-text {
+      font-size: 4rem;
+      font-weight: bold;
+    }
   </style>
 </head>
+
 <body>
 
   <button class="menu-btn" onclick="toggleMenu()">☰</button>
 
+  <div class="sidebar" id="sidebar">
+    <a href="main_admin.html">📊 Monitoring</a>
+    <a href="add_user.html">➕ Tambah Admin/User</a>
+    <hr>
+    <a href="login.html" class="text-danger" onclick="sessionStorage.clear()">Logout</a>
+  </div>
 
-<div class="sidebar" id="sidebar">
-  <a href="main_admin.html">📊 Monitoring</a>
-  <a href="add_user.html">➕ Tambah Admin/User</a>
-  <hr>
-  <a href="login.html" class="text-danger">Logout</a> 
-</div>
+  <div class="container-fluid dashboard-container text-center px-4">
+    <h4 class="mb-5 text-uppercase" style="letter-spacing: 2px;">
+      Monitoring Tempat Sampah (ADMIN)
+    </h4>
 
+    <div class="row g-4 justify-content-center">
 
-  <div class="container dashboard-container text-center">
-    <div class="status-card mx-auto" style="max-width: 600px;">
-      <h4 class="mb-4">MONITORING TEMPAT SAMPAH</h4>
-      <h1 style="font-size: 6rem;" id="jarakText">0 <small style="font-size: 20px;">cm</small></h1>
-      <div id="statusLabel" class="p-3 rounded fw-bold mt-3" style="font-size: 1.5rem; background: #6c757d;">MENGHUBUNGKAN...</div>
-      
-      <div class="row mt-5">
-        <div class="col-4 small text-success">● AMAN (>20)</div>
-        <div class="col-4 small text-warning">● WASPADA (8-20)</div>
-        <div class="col-4 small text-danger">● PENUH (<=7)</div>
+      <!-- ORGANIK -->
+      <div class="col-md-4">
+        <div class="status-card shadow">
+          <h6 class="mb-4">MUATAN SAMPAH ORGANIK</h6>
+          <h1 class="jarak-text" id="v-organik">0 cm</h1>
+          <div id="l-organik" class="p-3 rounded fw-bold mt-3 bg-secondary">
+            MENGHUBUNGKAN...
+          </div>
+
+          <div class="mt-4 small text-start ps-3">
+            <div class="text-success">● AMAN (>70 cm)</div>
+            <div class="text-warning">● SEDANG (50-70 cm)</div>
+            <div class="text-info">● MONITORING (8-49 cm)</div>
+            <div class="text-danger">● PENUH (≤7 cm)</div>
+          </div>
+        </div>
       </div>
+
+      <!-- PLASTIK -->
+      <div class="col-md-4">
+        <div class="status-card shadow">
+          <h6 class="mb-4">MUATAN SAMPAH PLASTIK</h6>
+          <h1 class="jarak-text" id="v-plastik">0 cm</h1>
+          <div id="l-plastik" class="p-3 rounded fw-bold mt-3 bg-secondary">
+            MENGHUBUNGKAN...
+          </div>
+
+          <div class="mt-4 small text-start ps-3">
+            <div class="text-success">● AMAN (>70 cm)</div>
+            <div class="text-warning">● SEDANG (50-70 cm)</div>
+            <div class="text-info">● MONITORING (8-49 cm)</div>
+            <div class="text-danger">● PENUH (≤7 cm)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KACA -->
+      <div class="col-md-4">
+        <div class="status-card shadow">
+          <h6 class="mb-4">MUATAN SAMPAH KACA</h6>
+          <h1 class="jarak-text" id="v-kaca">0 cm</h1>
+          <div id="l-kaca" class="p-3 rounded fw-bold mt-3 bg-secondary">
+            MENGHUBUNGKAN...
+          </div>
+
+          <div class="mt-4 small text-start ps-3">
+            <div class="text-success">● AMAN (>70 cm)</div>
+            <div class="text-warning">● SEDANG (50-70 cm)</div>
+            <div class="text-info">● MONITORING (8-49 cm)</div>
+            <div class="text-danger">● PENUH (≤7 cm)</div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyC-PFYAy_skHETR56NpaVHzXiwTuWpQImM",
-      authDomain: "riseaward.firebaseapp.com",
-      databaseURL: "https://riseaward-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "riseaward",
-      storageBucket: "riseaward.firebasestorage.app",
-      messagingSenderId: "1010634353778",
-      appId: "1:1010634353778:web:b94357be5bd6e5866526eb",
-      measurementId: "G-Y22S2VZVGZ"
-    };
+// 🔐 PROTEKSI HALAMAN ADMIN
+const role = sessionStorage.getItem("role");
 
-    const app = initializeApp(firebaseConfig);
-    const rtdb = getDatabase(app);
-    const sensorPath = ref(rtdb, 'sensor/jarak');
+// 👉 Aktifkan ini kalau sudah siap (sekarang bisa tetap ON)
+if (!role || role !== "admin") {
+  alert("Akses ditolak! Silakan login sebagai admin.");
+  window.location.href = "login.html";
+}
 
-    onValue(sensorPath, (snap) => {
-      const val = snap.val();
-      document.getElementById("jarakText").innerHTML = val + " <small style='font-size: 20px;'>cm</small>";
-      const lbl = document.getElementById("statusLabel");
+const firebaseConfig = {
+  apiKey: "AIzaSyC-PFyAY_sKhETR56NpaVHZxIwTuWDqImM",
+  authDomain: "riseaward.firebaseapp.com",
+  databaseURL: "https://riseaward-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "riseaward",
+  storageBucket: "riseaward.firebasestorage.app",
+  messagingSenderId: "1010634353778",
+  appId: "1:1010634353778:web:b94357be5bd6e5866526eb"
+};
 
-      if(val <= 7) { lbl.innerText = "PENUH!"; lbl.className = "p-3 rounded fw-bold mt-3 bg-danger text-white"; }
-      else if(val <= 20) { lbl.innerText = "HAMPIR PENUH"; lbl.className = "p-3 rounded fw-bold mt-3 bg-warning text-dark"; }
-      else { lbl.innerText = "AMAN"; lbl.className = "p-3 rounded fw-bold mt-3 bg-success text-white"; }
-    });
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
 
-    window.toggleMenu = () => { document.getElementById("sidebar").classList.toggle("show"); };
-  </script>
+// 🔥 MONITORING + WARNA DINAMIS
+function monitorSensor(path, textId, labelId) {
+  onValue(ref(db, `sensor/${path}`), (snap) => {
+    const val = snap.val();
+
+    document.getElementById(textId).innerHTML =
+      (val ?? 0) + " <small style='font-size: 20px;'>cm</small>";
+
+    const lbl = document.getElementById(labelId);
+
+    if (val === null) {
+      lbl.innerText = "OFFLINE";
+      lbl.className = "p-3 rounded fw-bold mt-3 bg-dark text-white";
+
+    } else if (val <= 7) {
+      lbl.innerText = "PENUH!";
+      lbl.className = "p-3 rounded fw-bold mt-3 bg-danger text-white";
+
+    } else if (val > 7 && val < 50) {
+      lbl.innerText = "MONITORING";
+      lbl.className = "p-3 rounded fw-bold mt-3 bg-info text-dark";
+
+    } else if (val >= 50 && val <= 70) {
+      lbl.innerText = "SEDANG";
+      lbl.className = "p-3 rounded fw-bold mt-3 bg-warning text-dark";
+
+    } else if (val > 70) {
+      lbl.innerText = "AMAN";
+      lbl.className = "p-3 rounded fw-bold mt-3 bg-success text-white";
+    }
+  });
+}
+
+// 🔄 Jalankan sensor
+monitorSensor('organik', 'v-organik', 'l-organik');
+monitorSensor('plastik', 'v-plastik', 'l-plastik');
+monitorSensor('kaca', 'v-kaca', 'l-kaca');
+
+// ☰ Sidebar
+window.toggleMenu = () => {
+  document.getElementById("sidebar").classList.toggle("show");
+};
+</script>
+
 </body>
 </html>

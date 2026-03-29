@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - RISE</title>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
   <style>
     body { 
       background: linear-gradient(135deg, #000000, #0f3d2e, #1e5a4d); 
@@ -12,128 +14,140 @@
       display: flex; 
       align-items: center; 
       justify-content: center; 
-      color: white;
+      color: white; 
     }
+
     .login-card { 
       background: rgba(255,255,255,0.1); 
       backdrop-filter: blur(10px); 
       border-radius: 20px; 
       padding: 40px; 
-      border: 1px solid rgba(255,255,255,0.1);
-      max-width: 400px;
-      width: 100%;
+      border: 1px solid rgba(255,255,255,0.1); 
+      max-width: 400px; 
+      width: 100%; 
     }
-    .form-control {
-      background: rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.2);
-      color: white;
+
+    .form-control { 
+      background: rgba(0,0,0,0.3); 
+      border: 1px solid rgba(255,255,255,0.2); 
+      color: white; 
     }
-    .form-control:focus {
-      background: rgba(0,0,0,0.5);
-      border-color: #198754;
-      color: white;
-      box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
-    }
-    .form-control::placeholder {
-      color: rgba(255,255,255,0.5);
+
+    .btn-google { 
+      background: white; 
+      color: black; 
+      border: none; 
+      font-weight: bold; 
     }
   </style>
 </head>
+
 <body>
 
-  <div class="login-card shadow-lg">
-    <h3 class="text-center mb-4">🔐 LOGIN RISE</h3>
-    <form id="loginForm">
-      <div class="mb-3">
-        <label class="form-label">Username</label>
-        <input type="text" id="username" class="form-control" placeholder="Masukkan username" required>
-      </div>
-      <div class="mb-4">
-        <label class="form-label">Password</label>
-        <input type="password" id="password" class="form-control" placeholder="Masukkan password" required>
-      </div>
-      <button type="submit" class="btn btn-success w-100 mb-3">MASUK</button>
-      <div id="status" class="text-center small"></div>
-    </form>
-  </div>
+<div class="login-card shadow-lg">
+  <h3 class="text-center mb-4">🔐 LOGIN RISE</h3>
 
-  <script type="module">
-    // Import Firebase SDK v9 (modular)
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-    import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+  <form id="loginForm">
+    <div class="mb-3">
+      <label>Username</label>
+      <input type="text" id="username" class="form-control" required>
+    </div>
 
-    // Konfigurasi Firebase
-    const firebaseConfig = {
-      apiKey: "AIzaSyC-PFYAy_skHETR56NpaVHzXiwTuWpQImM",
-      authDomain: "riseaward.firebaseapp.com",
-      databaseURL: "https://riseaward-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "riseaward",
-      storageBucket: "riseaward.firebasestorage.app",
-      messagingSenderId: "1010634353778",
-      appId: "1:1010634353778:web:b94357be5bd6e5866526eb",
-      measurementId: "G-Y22S2VZVGZ"
-    };
+    <div class="mb-4">
+      <label>Password</label>
+      <input type="password" id="password" class="form-control" required>
+    </div>
 
-    // Inisialisasi Firebase
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    <button class="btn btn-success w-100 mb-3">MASUK</button>
+  </form>
 
-    // Handle login form
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      
-      const inputUsername = document.getElementById("username").value.trim();
-      const inputPassword = document.getElementById("password").value;
-      const statusDiv = document.getElementById("status");
-      
-      statusDiv.innerHTML = '<span class="text-info">⏳ Memeriksa data...</span>';
+  <div class="text-center small mb-2">Belum punya akun?</div>
 
-      try {
-        // Ambil semua data dari ID_Perusahaan
-        const usersRef = ref(db, 'ID_Perusahaan');
-        const snapshot = await get(usersRef);
+  <button id="btnGoogle" class="btn btn-google w-100 mb-3">
+    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" class="me-2">
+    Daftar dengan Google
+  </button>
 
-        if (snapshot.exists()) {
-          let loginSuccess = false;
-          let userRole = '';
+  <div id="status" class="text-center small"></div>
+</div>
 
-          // Loop melalui setiap user (user1, user2, dll)
-          snapshot.forEach((childSnapshot) => {
-            const userData = childSnapshot.val();
-            const dbUsername = userData.username;
-            const dbPassword = userData.password;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider } 
+from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+import { getDatabase, ref, get } 
+from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
 
-            // Cek apakah username dan password cocok
-            if (inputUsername === dbUsername && inputPassword === dbPassword) {
-              loginSuccess = true;
-              userRole = childSnapshot.key; // Simpan key user (user1, dll)
-            }
-          });
+// 🔥 CONFIG SUDAH BENAR
+const firebaseConfig = {
+  apiKey: "AIzaSyC-PFyAY_sKhETR56NpaVHZxIwTuWDqImM",
+  authDomain: "riseaward.firebaseapp.com",
+  databaseURL: "https://riseaward-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "riseaward",
+  storageBucket: "riseaward.firebasestorage.app",
+  messagingSenderId: "1010634353778",
+  appId: "1:1010634353778:web:b94357be5bd6e5866526eb"
+};
 
-          if (loginSuccess) {
-            statusDiv.innerHTML = '<span class="text-success">✅ Login berhasil! Mengalihkan...</span>';
-            
-            // Simpan info login ke sessionStorage/localStorage
-            sessionStorage.setItem('loggedIn', 'true');
-            sessionStorage.setItem('username', inputUsername);
-            sessionStorage.setItem('userKey', userRole);
-            
-            // Redirect ke dashboard setelah 1 detik
-            setTimeout(() => {
-              window.location.href = 'main_admin.html';
-            }, 1000);
-          } else {
-            statusDiv.innerHTML = '<span class="text-danger">❌ Username atau password salah!</span>';
-          }
-        } else {
-          statusDiv.innerHTML = '<span class="text-danger">❌ Tidak ada data user!</span>';
-        }
-      } catch (error) {
-        console.error("Error:", error);
-        statusDiv.innerHTML = '<span class="text-danger">❌ Error: ' + error.message + '</span>';
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+// 🔵 GOOGLE LOGIN
+document.getElementById("btnGoogle").onclick = async () => {
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+
+    sessionStorage.setItem("role", "user");
+
+    window.location.href = "main_user.html";
+
+  } catch (err) {
+    console.error(err);
+    alert("❌ Gagal login Google: " + err.message);
+  }
+};
+
+// 🟢 LOGIN MANUAL
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const u = document.getElementById("username").value.trim().toLowerCase();
+  const p = document.getElementById("password").value;
+  const stat = document.getElementById("status");
+
+  stat.innerHTML = "⏳ Memeriksa...";
+
+  try {
+    const snap = await get(ref(db, "users"));
+
+    let role = "";
+
+    snap.forEach(c => {
+      const data = c.val();
+      if (data.username?.toLowerCase() === u && data.password === p) {
+        role = data.role;
       }
     });
-  </script>
+
+    if (role) {
+      sessionStorage.setItem("role", role);
+
+      window.location.href =
+        role === "admin"
+          ? "main_admin.html"
+          : "main_user.html";
+
+    } else {
+      stat.innerHTML = "❌ Username / Password salah!";
+    }
+
+  } catch (err) {
+    console.error(err);
+    stat.innerHTML = "❌ Gagal koneksi database!";
+  }
+});
+</script>
 
 </body>
 </html>

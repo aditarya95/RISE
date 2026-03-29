@@ -38,36 +38,73 @@
   </div>
 
 <script type="module">
-// Pastikan link-nya lengkap sampai akhir (.js)
-import { initializeApp } from "https://www.gstatic.com";
-import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getDatabase, ref, push, get } 
+from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyC-PFYAy_skHETR56NpaVHzXiwTuWpQImM",
-      authDomain: "riseaward.firebaseapp.com",
-      databaseURL: "https://riseaward-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "riseaward",
-      storageBucket: "riseaward.firebasestorage.app",
-      messagingSenderId: "1010634353778",
-      appId: "1:1010634353778:web:b94357be5bd6e5866526eb",
-      measurementId: "G-Y22S2VZVGZ"
-    };
+// 🔐 PROTEKSI HALAMAN (HANYA ADMIN)
+const roleSession = sessionStorage.getItem("role");
+// sementara disable dulu
+ if (!roleSession || roleSession !== "admin") {
+  alert("Akses ditolak! Halaman ini hanya untuk admin.");
+  window.location.href = "login.html";
+ }
+const firebaseConfig = {
+  apiKey: "AIzaSyC-PFyAY_sKhETR56NpaVHZxIwTuWDqImM",
+  authDomain: "riseaward.firebaseapp.com",
+  databaseURL: "https://riseaward-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "riseaward",
+  storageBucket: "riseaward.firebasestorage.app",
+  messagingSenderId: "1010634353778",
+  appId: "1:1010634353778:web:b94357be5bd6e5866526eb"
+};
+
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const db = getDatabase(app);
 
 document.getElementById("formAdd").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = document.getElementById("u").value + "@rise.com"; // Format email otomatis
-  const pass = document.getElementById("p").value;
+
+  const username = document.getElementById("u").value.trim().toLowerCase();
+  const password = document.getElementById("p").value.trim();
+  const role = document.getElementById("r").value;
+  const stat = document.getElementById("stat");
+
+  if (!username || !password) {
+    alert("Isi semua data!");
+    return;
+  }
 
   try {
-    await createUserWithEmailAndPassword(auth, email, pass);
-    document.getElementById("stat").innerHTML = "✅ User Berhasil Terdaftar di Auth!";
-  } catch (err) {
-    document.getElementById("stat").innerText = "Gagal: " + err.message;
+    // 🔍 CEK DUPLIKAT USERNAME
+    const snap = await get(ref(db, "users"));
+    let exists = false;
+
+    snap.forEach(c => {
+      if (c.val().username?.toLowerCase() === username) {
+        exists = true;
+      }
+    });
+
+    if (exists) {
+      stat.innerHTML = "❌ Username sudah digunakan!";
+      return;
+    }
+
+    // 💾 SIMPAN KE FIREBASE
+    await push(ref(db, "users"), {
+      username,
+      password,
+      role
+    });
+
+    stat.innerHTML = "✅ User berhasil ditambahkan!";
+    document.getElementById("formAdd").reset();
+
+  } catch (error) {
+    stat.innerHTML = "❌ Gagal: " + error.message;
   }
 });
-
 </script>
 
 </body>
